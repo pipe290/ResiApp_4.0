@@ -1,0 +1,277 @@
+﻿@model ResiApp.Models.Usuario
+@{
+    ViewBag.Title = "Registrar Usuario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .user-form-container {
+        max-width: 570px;
+        margin: 2.7rem auto 0 auto;
+        background: #fff;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        padding: 2.5rem 2.2rem 2rem 2.2rem;
+    }
+
+    .user-form-title {
+        color: #1a202c;
+        font-size: 1.875rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-align: center;
+        letter-spacing: -0.01em;
+    }
+
+    .user-form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .user-form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: .5rem;
+        display: block;
+        font-size: 0.95rem;
+    }
+
+    .user-form-control {
+        border-radius: 0.5rem !important;
+        border: 1px solid #d1d5db !important;
+        font-size: 0.95rem;
+        padding: 0.75rem 1rem !important;
+        background: #ffffff !important;
+        color: #374151;
+        width: 100%;
+        transition: all 0.15s ease;
+        box-sizing: border-box;
+    }
+
+        .user-form-control:focus {
+            border-color: #2563eb !important;
+            background: #fff !important;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+            outline: none;
+        }
+
+        .user-form-control:hover {
+            border-color: #9ca3af !important;
+        }
+
+        .user-form-control:disabled {
+            background: #f8fafc !important;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+    .user-form-btns {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f3f4f6;
+    }
+
+    .btn-user-guardar {
+        background: #2563eb;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.7rem 1.75rem;
+        border-radius: 0.5rem;
+        border: none;
+        font-size: 0.95rem;
+        box-shadow: 0 1px 3px rgba(37,99,235,0.2);
+        transition: all 0.2s ease;
+        cursor: pointer;
+        flex: 1;
+    }
+
+        .btn-user-guardar:hover {
+            background: #1d4ed8;
+            box-shadow: 0 2px 6px rgba(37,99,235,0.3);
+        }
+
+        .btn-user-guardar i {
+            margin-right: 0.5rem;
+        }
+
+    .user-back-link {
+        color: #6b7280;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 0.7rem 1.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        background: #ffffff;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+    }
+
+        .user-back-link:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+            color: #374151;
+            text-decoration: none;
+        }
+
+        .user-back-link i {
+            margin-right: 0.5rem;
+        }
+
+    .text-danger {
+        color: #dc2626;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    /* Sección residente */
+    .residente-section {
+        background: #f0f9ff;
+        border: 1.5px solid #bae6fd;
+        border-radius: 0.6rem;
+        padding: 1.25rem 1.25rem 0.25rem;
+        margin-bottom: 1.5rem;
+        display: none;
+    }
+
+        .residente-section.visible {
+            display: block;
+        }
+
+    .residente-section-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #0369a1;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+</style>
+
+<div class="user-form-container">
+    <div class="user-form-title">Registrar Usuario</div>
+
+    <form action="@Url.Action("Register", "Account")" method="post" autocomplete="off">
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="user-form-group">
+            @Html.LabelFor(model => model.Nombres, new { @class = "user-form-label" })
+            @Html.TextBoxFor(model => model.Nombres, new { @class = "user-form-control", placeholder = "Nombres..." })
+            @Html.ValidationMessageFor(model => model.Nombres, "", new { @class = "text-danger" })
+        </div>
+        <div class="user-form-group">
+            @Html.LabelFor(model => model.Apellidos, new { @class = "user-form-label" })
+            @Html.TextBoxFor(model => model.Apellidos, new { @class = "user-form-control", placeholder = "Apellidos..." })
+            @Html.ValidationMessageFor(model => model.Apellidos, "", new { @class = "text-danger" })
+        </div>
+        <div class="user-form-group">
+            @Html.LabelFor(model => model.Correo, new { @class = "user-form-label" })
+            @Html.TextBoxFor(model => model.Correo, new { @class = "user-form-control", placeholder = "Correo..." })
+            @Html.ValidationMessageFor(model => model.Correo, "", new { @class = "text-danger" })
+        </div>
+        <div class="user-form-group">
+            @Html.LabelFor(model => model.Telefono, new { @class = "user-form-label" })
+            @Html.TextBoxFor(model => model.Telefono, new { @class = "user-form-control", placeholder = "Teléfono o Celular..." })
+            @Html.ValidationMessageFor(model => model.Telefono, "", new { @class = "text-danger" })
+        </div>
+        <div class="user-form-group">
+            @Html.LabelFor(model => model.IdRol, new { @class = "user-form-label" })
+            @Html.DropDownListFor(model => model.IdRol, (IEnumerable<SelectListItem>)ViewBag.Rol, "-- Selecciona un Rol --", new { @class = "user-form-control", id = "selRol", onchange = "onRolChange(this)" })
+            @Html.ValidationMessageFor(model => model.IdRol, "", new { @class = "text-danger" })
+        </div>
+
+
+        <div class="residente-section" id="residenteSection">
+            <div class="residente-section-title">
+                <i class="fas fa-home"></i> Asignación de Apartamento
+            </div>
+            <div class="user-form-group">
+                <label class="user-form-label">Torre</label>
+                <select id="selTorre" class="user-form-control" onchange="cargarAptos(this.value)">
+                    <option value="">-- Selecciona una torre --</option>
+                    @if (ViewBag.Torres != null)
+                    {
+                        foreach (var t in ViewBag.Torres as IEnumerable<SelectListItem>)
+                        {
+                            <option value="@t.Value">@t.Text</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="user-form-group">
+                <label class="user-form-label">Apartamento</label>
+                <select id="selApto" name="IdAptoResidente" class="user-form-control" disabled>
+                    <option value="">-- Primero selecciona una torre --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="user-form-group">
+            @Html.LabelFor(model => model.Contrasena, new { @class = "user-form-label" })
+            @Html.PasswordFor(model => model.Contrasena, new { @class = "user-form-control", placeholder = "Contraseña..." })
+            @Html.ValidationMessageFor(model => model.Contrasena, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="user-form-btns">
+            <a href="@Url.Action("Index", "Account")" class="user-back-link">
+                <i class="fas fa-arrow-left"></i> Cancelar
+            </a>
+            <button type="submit" class="btn-user-guardar">
+                <i class="fas fa-user-plus"></i> Registrar
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+    // IDs de los roles - se detecta dinámicamente
+    var rolSelect = document.getElementById('selRol');
+
+    function onRolChange(sel) {
+        var texto = sel.options[sel.selectedIndex].text.toLowerCase();
+        var section = document.getElementById('residenteSection');
+        if (texto.includes('residente')) {
+            section.classList.add('visible');
+        } else {
+            section.classList.remove('visible');
+            document.getElementById('selTorre').value = '';
+            document.getElementById('selApto').innerHTML = '<option value="">-- Primero selecciona una torre --</option>';
+            document.getElementById('selApto').disabled = true;
+        }
+    }
+
+    function cargarAptos(idTorre) {
+        var sel = document.getElementById('selApto');
+        sel.innerHTML = '<option value="">Cargando...</option>';
+        sel.disabled = true;
+        if (!idTorre) {
+            sel.innerHTML = '<option value="">-- Primero selecciona una torre --</option>';
+            return;
+        }
+        fetch('@Url.Action("AptosDisponiblesPorTorre", "Account")?idTorre=' + idTorre)
+            .then(function(r) { return r.json(); })
+            .then(function(aptos) {
+                if (aptos.length === 0) {
+                    sel.innerHTML = '<option value="">Sin apartamentos disponibles</option>';
+                    return;
+                }
+                sel.innerHTML = '<option value="">-- Selecciona un apartamento --</option>';
+                aptos.forEach(function(a) {
+                    var opt = document.createElement('option');
+                    opt.value = a.idApto;
+                    opt.textContent = a.nombre;
+                    sel.appendChild(opt);
+                });
+                sel.disabled = false;
+            });
+    }
+    </script>
+}

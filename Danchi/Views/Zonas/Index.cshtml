@@ -1,0 +1,93 @@
+@model IEnumerable<ResiApp.Models.ZonaComun>
+@{
+    ViewBag.Title = "Zonas Comunes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            Swal.fire({ icon: 'success', title: '&iexcl;&Eacute;xito!', text: @Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["SuccessMessage"].ToString(), true)), confirmButtonText: 'Aceptar', timer: 3000, timerProgressBar: true });
+        });
+    </script>
+}
+@section Styles {
+<style>
+    .page-header  { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.25rem; flex-wrap:wrap; gap:.75rem; }
+    .page-title   { font-size:1.25rem; font-weight:700; color:#1e293b; display:flex; align-items:center; gap:.5rem; }
+    .page-title i { color:#2563eb; }
+    .page-actions { display:flex; gap:.6rem; flex-wrap:wrap; }
+    .data-card    { background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); padding:1.25rem; }
+    table { width:100%; border-collapse:collapse; }
+    th { background:#f8fafc; color:#475569; font-weight:600; font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; padding:.85rem 1rem; border-bottom:1px solid #e2e8f0; white-space:nowrap; }
+    td { padding:.85rem 1rem; color:#374151; font-size:.87rem; border-bottom:1px solid #f1f5f9; }
+    tbody tr:last-child td { border-bottom:none; }
+    tbody tr:hover { background:#f9fafb; }
+    .badge-activo   { background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; padding:.2rem .6rem; border-radius:20px; font-size:.75rem; font-weight:600; }
+    .badge-inactivo { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:.2rem .6rem; border-radius:20px; font-size:.75rem; font-weight:600; }
+    .btn-edit { background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; padding:.3rem .75rem; border-radius:6px; font-size:.78rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:.3rem; transition:all .15s; margin:.1rem; }
+    .btn-edit:hover { background:#dbeafe; color:#1d4ed8; text-decoration:none; }
+    .btn-del  { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:.3rem .75rem; border-radius:6px; font-size:.78rem; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:.3rem; transition:all .15s; margin:.1rem; }
+    .btn-del:hover  { background:#fee2e2; color:#b91c1c; text-decoration:none; }
+</style>
+}
+
+<div class="page-header">
+    <div class="page-title"><i class="fas fa-map-marker-alt"></i> Zonas Comunes</div>
+    <div class="page-actions">
+        <a href="@Url.Action("Create","Zonas")" class="btn-primary-resi"><i class="fas fa-plus"></i> Nueva Zona</a>
+    </div>
+</div>
+
+<div class="data-card">
+    <table id="dt-zonas">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripci&oacute;n</th>
+                <th>Capacidad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><strong>@item.Nombre</strong></td>
+                    <td>@(string.IsNullOrEmpty(item.Descripcion) ? "&#8212;" : item.Descripcion)</td>
+                    <td>@item.Capacidad personas</td>
+                    <td>
+                        @if (item.Activo)
+                        {
+                            <span class="badge-activo"><i class="fas fa-check-circle"></i> Disponible</span>
+                        }
+                        else
+                        {
+                            <span class="badge-inactivo"><i class="fas fa-ban"></i> No disponible</span>
+                        }
+                    </td>
+                    <td style="white-space:nowrap;">
+                        <a href="@Url.Action("Edit","Zonas",new{id=item.IdZonaComun})" class="btn-edit"><i class="fas fa-edit"></i> Editar</a>
+                        <a href="@Url.Action("Delete","Zonas",new{id=item.IdZonaComun})" class="btn-del"><i class="fas fa-trash-alt"></i> Eliminar</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>Nombre</th>
+                <th>Descripci&oacute;n</th>
+                <th>Capacidad</th>
+                <th>Estado</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+    $(function () { initDT('dt-zonas', [4]); });
+</script>
+}

@@ -1,0 +1,230 @@
+@model ResiApp.Models.BandejaViewModel
+@{
+    ViewBag.Title = "Mensajes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section Styles {
+<style>
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .page-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .page-title i { color: #2563eb; font-size: 1.1rem; }
+
+    .tab-bar {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px 12px 0 0;
+        padding: 0 1.25rem;
+        display: flex;
+        gap: 0;
+        border-bottom: none;
+    }
+
+    .tab-btn {
+        background: transparent;
+        border: none;
+        padding: 0.9rem 1.25rem;
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        border-bottom: 2.5px solid transparent;
+        margin-bottom: -1px;
+        transition: all .15s ease;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+        color: #2563eb;
+        border-bottom-color: #2563eb;
+    }
+
+    .tab-content {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 0 0 12px 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 0.85rem 1rem;
+        color: #374151;
+        font-size: 0.87rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #f9fafb; }
+
+    .badge-leido   { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: .2rem .6rem; border-radius: 100px; font-size: .75rem; font-weight: 600; }
+    .badge-noleido { background: #eff6ff; color: #2563eb;  border: 1px solid #bfdbfe; padding: .2rem .6rem; border-radius: 100px; font-size: .75rem; font-weight: 600; }
+
+    .btn-ver {
+        background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe;
+        padding: .3rem .75rem; border-radius: 6px; font-size: .78rem; font-weight: 600;
+        text-decoration: none; display: inline-flex; align-items: center; gap: .3rem; transition: all .15s ease;
+    }
+    .btn-ver:hover { background: #dbeafe; color: #1d4ed8; text-decoration: none; }
+
+    .btn-reply {
+        background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;
+        padding: .3rem .75rem; border-radius: 6px; font-size: .78rem; font-weight: 600;
+        text-decoration: none; display: inline-flex; align-items: center; gap: .3rem; transition: all .15s ease;
+    }
+    .btn-reply:hover { background: #dcfce7; color: #15803d; text-decoration: none; }
+
+    .empty-msg {
+        padding: 3rem 1.5rem;
+        text-align: center;
+        color: #94a3b8;
+        font-size: .85rem;
+    }
+
+    .empty-msg i { font-size: 1.8rem; margin-bottom: .75rem; display: block; color: #e2e8f0; }
+</style>
+}
+
+<div class="page-header">
+    <div class="page-title">
+        <i class="fas fa-envelope"></i> Bandeja de Mensajes
+    </div>
+    <a href="@Url.Action("Create", "Mensajes")" class="btn-primary-resi">
+        <i class="fas fa-paper-plane"></i> Nuevo Mensaje
+    </a>
+</div>
+
+<div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('recibidos',this)">
+        <i class="fas fa-inbox"></i> Recibidos
+    </button>
+    <button class="tab-btn" onclick="showTab('enviados',this)">
+        <i class="fas fa-paper-plane"></i> Enviados
+    </button>
+</div>
+
+<div class="tab-content">
+    <!-- Recibidos -->
+    <div id="recibidos">
+        @if (Model.Recibidos != null && Model.Recibidos.Any())
+        {
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>De</th>
+                            <th>Asunto</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                            <th style="text-align:center;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var msg in Model.Recibidos)
+                        {
+                            <tr>
+                                <td>@(msg.Emisor.Nombres + " " + msg.Emisor.Apellidos)</td>
+                                <td style="font-weight:@(msg.Leido ? "400" : "600");">@msg.Asunto</td>
+                                <td>@msg.FechaEnvio.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (msg.Leido) {
+                                        <span class="badge-leido"><i class="fas fa-check"></i> Le&iacute;do</span>
+                                    } else {
+                                        <span class="badge-noleido"><i class="fas fa-circle" style="font-size:.5rem;"></i> Nuevo</span>
+                                    }
+                                </td>
+                                <td style="text-align:center;">
+                                    <a href="@Url.Action("Details", new { id = msg.IdMensaje })" class="btn-ver"><i class="fas fa-eye"></i> Ver</a>
+                                    <a href="@Url.Action("Reply", new { id = msg.IdMensaje })" class="btn-reply"><i class="fas fa-reply"></i> Responder</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-msg"><i class="fas fa-inbox"></i>No tienes mensajes recibidos</div>
+        }
+    </div>
+
+    <!-- Enviados -->
+    <div id="enviados" style="display:none;">
+        @if (Model.Enviados != null && Model.Enviados.Any())
+        {
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Para</th>
+                            <th>Asunto</th>
+                            <th>Fecha</th>
+                            <th style="text-align:center;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var msg in Model.Enviados)
+                        {
+                            <tr>
+                                <td>@(msg.Receptor.Nombres + " " + msg.Receptor.Apellidos)</td>
+                                <td>@msg.Asunto</td>
+                                <td>@msg.FechaEnvio.ToString("dd/MM/yyyy")</td>
+                                <td style="text-align:center;">
+                                    <a href="@Url.Action("Details", new { id = msg.IdMensaje })" class="btn-ver"><i class="fas fa-eye"></i> Ver</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-msg"><i class="fas fa-paper-plane"></i>No has enviado mensajes</div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function showTab(tab, btn) {
+        document.getElementById('recibidos').style.display = tab === 'recibidos' ? '' : 'none';
+        document.getElementById('enviados').style.display  = tab === 'enviados'  ? '' : 'none';
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+</script>
+}

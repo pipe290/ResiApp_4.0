@@ -1,0 +1,279 @@
+﻿@model IEnumerable<ResiApp.Models.Usuario>
+@{
+    ViewBag.Title = "Usuarios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var propietarios = ViewBag.Propietarios as IEnumerable<ResiApp.Models.Propietario>;
+    string buscar = ViewBag.Buscar ?? "";
+    string rolFiltro = ViewBag.RolFiltro ?? "";
+    int total = ViewBag.TotalUsuarios ?? 0;
+}
+@section Scripts {
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: '¡Éxito!',
+                text: @Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["SuccessMessage"].ToString(), true)),
+                confirmButtonText: 'Aceptar',
+                timer: 3000,
+                timerProgressBar: true
+            });
+        </script>
+    }
+    <script>
+        // Búsqueda en tiempo real
+        var inputBuscar = document.getElementById('inputBuscar');
+        var timeout = null;
+        inputBuscar.addEventListener('input', function () {
+            clearTimeout(timeout);
+            timeout = setTimeout(function () {
+                document.getElementById('formFiltros').submit();
+            }, 400);
+        });
+
+        // Paginación cliente
+        var pageSize = 10;
+        var currentPage = 1;
+        var rows = Array.from(document.querySelectorAll('#userTableBody tr'));
+        var totalPages = Math.ceil(rows.length / pageSize);
+
+        function renderPage(page) {
+            rows.forEach(function (r, i) {
+                r.style.display = (i >= (page - 1) * pageSize && i < page * pageSize) ? '' : 'none';
+            });
+            document.getElementById('pageInfo').textContent = 'Página ' + page + ' de ' + totalPages;
+            document.getElementById('btnAnterior').disabled = page === 1;
+            document.getElementById('btnSiguiente').disabled = page === totalPages || totalPages === 0;
+        }
+
+        document.getElementById('btnAnterior').addEventListener('click', function () {
+            if (currentPage > 1) { currentPage--; renderPage(currentPage); }
+        });
+        document.getElementById('btnSiguiente').addEventListener('click', function () {
+            if (currentPage < totalPages) { currentPage++; renderPage(currentPage); }
+        });
+
+        renderPage(1);
+    </script>
+}
+<style>
+    .user-container {
+        max-width: 1200px; margin: 2.7rem auto 0 auto; background: #fff;
+        border-radius: 0.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        padding: 2rem 2.5rem 2.5rem 2.5rem;
+    }
+    .user-title {
+        text-align: center; color: #1a202c; font-size: 2rem;
+        font-weight: 700; margin-bottom: 1.5rem; letter-spacing: -0.01em;
+    }
+    .user-toolbar {
+        display: flex; align-items: center; gap: 0.75rem;
+        flex-wrap: wrap; margin-bottom: 1.25rem;
+    }
+    .toolbar-left { display: flex; gap: 0.75rem; flex-wrap: wrap; flex: 1; }
+    .toolbar-right { display: flex; gap: 0.75rem; align-items: center; }
+    .search-box {
+        border: 1px solid #d1d5db; border-radius: 0.5rem;
+        padding: 0.6rem 1rem; font-size: 0.9rem; color: #374151;
+        width: 220px; transition: border-color 0.15s;
+    }
+    .search-box:focus { border-color: #2563eb; outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .filter-select {
+        border: 1px solid #d1d5db; border-radius: 0.5rem;
+        padding: 0.6rem 1rem; font-size: 0.9rem; color: #374151;
+        background: #fff; cursor: pointer;
+    }
+    .filter-select:focus { border-color: #2563eb; outline: none; }
+    .total-badge {
+        background: #f1f5f9; border: 1px solid #e2e8f0;
+        border-radius: 0.4rem; padding: 0.4rem 0.8rem;
+        font-size: 0.8rem; font-weight: 600; color: #64748b;
+    }
+    .btn-nuevo-usuario {
+        background: #2563eb; color: #fff; font-weight: 600;
+        border-radius: 0.5rem; padding: 0.6rem 1.2rem; border: none;
+        font-size: 0.875rem; box-shadow: 0 1px 3px rgba(37,99,235,0.2);
+        transition: all 0.2s; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-nuevo-usuario:hover { background: #1d4ed8; color: #fff; text-decoration: none; }
+    .btn-plantilla {
+        background: #059669; color: #fff; font-weight: 600;
+        border-radius: 0.5rem; padding: 0.6rem 1.2rem; border: none;
+        font-size: 0.875rem; transition: all 0.2s; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-plantilla:hover { background: #047857; color: #fff; text-decoration: none; }
+    .btn-importar {
+        background: #d97706; color: #fff; font-weight: 600;
+        border-radius: 0.5rem; padding: 0.6rem 1.2rem; border: none;
+        font-size: 0.875rem; transition: all 0.2s; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-importar:hover { background: #b45309; color: #fff; text-decoration: none; }
+    .user-table { width: 100%; border-collapse: collapse; }
+    .user-table th {
+        background: #f8fafc; color: #475569; font-weight: 600;
+        font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em;
+        padding: 0.85rem 1rem; border-bottom: 1px solid #e5e7eb; text-align: left;
+    }
+    .user-table td {
+        padding: 0.85rem 1rem; border-bottom: 1px solid #f3f4f6;
+        font-size: 0.88rem; color: #374151;
+    }
+    .user-table tbody tr:hover { background: #f9fafb; }
+    .badge-admin {
+        background: #ede9fe; color: #7c3aed; font-weight: 600;
+        border-radius: 0.4rem; padding: 0.2rem 0.65rem; font-size: 0.78rem;
+    }
+    .badge-residente {
+        background: #eff6ff; color: #2563eb; font-weight: 600;
+        border-radius: 0.4rem; padding: 0.2rem 0.65rem; font-size: 0.78rem;
+    }
+    .apto-info {
+        font-size: 0.78rem; color: #64748b;
+        display: flex; flex-direction: column; gap: 0.1rem;
+    }
+    .apto-info span { display: flex; align-items: center; gap: 0.3rem; }
+    .btn-action-user {
+        font-weight: 500; padding: 0.35rem 0.8rem; border-radius: 0.4rem;
+        font-size: 0.8rem; text-decoration: none; transition: all 0.15s;
+        display: inline-flex; align-items: center; gap: 0.3rem; margin: 0 0.1rem;
+    }
+    .btn-user-edit { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+    .btn-user-edit:hover { background: #dbeafe; color: #1d4ed8; text-decoration: none; }
+    .btn-user-delete { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-user-delete:hover { background: #fee2e2; color: #b91c1c; text-decoration: none; }
+    .pagination-row {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;
+    }
+    .btn-page {
+        background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.4rem;
+        padding: 0.4rem 1rem; font-size: 0.85rem; font-weight: 600; color: #374151;
+        cursor: pointer; transition: all 0.15s;
+    }
+    .btn-page:hover:not(:disabled) { background: #eff6ff; border-color: #bfdbfe; color: #2563eb; }
+    .btn-page:disabled { opacity: 0.4; cursor: not-allowed; }
+    .empty-state {
+        text-align: center; padding: 3rem; color: #94a3b8;
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+</style>
+
+<div class="user-container">
+    <div class="user-title">Usuarios Registrados</div>
+
+    @using (Html.BeginForm("Index", "Account", FormMethod.Get, new { id = "formFiltros" }))
+    {
+        <div class="user-toolbar">
+            <div class="toolbar-left">
+                <a href="@Url.Action("Register", "Account")" class="btn-nuevo-usuario">
+                    <i class="fas fa-user-plus"></i> Nuevo Usuario
+                </a>
+                <a href="@Url.Action("DescargarPlantillaUsuarios", "Account")" class="btn-plantilla">
+                    <i class="fas fa-file-excel"></i> Descargar Plantilla
+                </a>
+                <a href="@Url.Action("ImportarUsuarios", "Account")" class="btn-importar">
+                    <i class="fas fa-upload"></i> Importar Usuarios
+                </a>
+            </div>
+            <div class="toolbar-right">
+                <input type="text" name="buscar" id="inputBuscar" class="search-box"
+                       placeholder="🔍 Buscar usuario..." value="@buscar" />
+                <select name="rol" class="filter-select" onchange="document.getElementById('formFiltros').submit()">
+                    <option value="" @(rolFiltro == "" ? "selected" : "")>Todos los roles</option>
+                    <option value="Administrador" @(rolFiltro == "Administrador" ? "selected" : "")>Administrador</option>
+                    <option value="Residente" @(rolFiltro == "Residente" ? "selected" : "")>Residente</option>
+                </select>
+                <span class="total-badge">@total usuario(s)</span>
+            </div>
+        </div>
+    }
+
+    <div style="overflow-x:auto;">
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>Nombres</th>
+                    <th>Apellidos</th>
+                    <th>Correo</th>
+                    <th>Teléfono</th>
+                    <th>Rol</th>
+                    <th>Torre / Apartamento</th>
+                    <th style="text-align:center;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="userTableBody">
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="fas fa-users-slash"></i>
+                                No se encontraron usuarios con los filtros aplicados.
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model)
+                {
+                    var prop = propietarios != null
+                        ? propietarios.FirstOrDefault(p => p.Correo == item.Correo)
+                        : null;
+                    <tr>
+                        <td>@item.Nombres</td>
+                        <td>@item.Apellidos</td>
+                        <td style="color:#2563eb;">@item.Correo</td>
+                        <td>@item.Telefono</td>
+                        <td>
+                            @if (item.Rol.DescripcionRol == "Administrador")
+                            {
+                                <span class="badge-admin"><i class="fas fa-shield-alt"></i> Administrador</span>
+                            }
+                            else
+                            {
+                                <span class="badge-residente"><i class="fas fa-home"></i> Residente</span>
+                            }
+                        </td>
+                        <td>
+                            @if (prop != null && prop.Apto != null)
+                            {
+                                <div class="apto-info">
+                                    <span><i class="fas fa-building" style="color:#2563eb;"></i> @(prop.Apto.Torre != null ? prop.Apto.Torre.NombreTorre : "—")</span>
+                                    <span><i class="fas fa-door-open" style="color:#059669;"></i> @prop.Apto.NombreApto</span>
+                                </div>
+                            }
+                            else if (item.Rol.DescripcionRol == "Residente")
+                            {
+                                <span style="color:#f59e0b;font-size:0.78rem;">
+                                    <i class="fas fa-exclamation-triangle"></i> Sin asignar
+                                </span>
+                            }
+                            else
+                            {
+                                <span style="color:#cbd5e1;font-size:0.78rem;">—</span>
+                            }
+                        </td>
+                        <td style="text-align:center;">
+                            <a href="@Url.Action("Edit", "Account", new { id = item.IdUsuario })" class="btn-action-user btn-user-edit">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <a href="@Url.Action("Delete", "Account", new { id = item.IdUsuario })" class="btn-action-user btn-user-delete">
+                                <i class="fas fa-trash-alt"></i> Eliminar
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-row">
+        <button class="btn-page" id="btnAnterior">← Anterior</button>
+        <span id="pageInfo" style="font-size:0.85rem;color:#64748b;font-weight:600;"></span>
+        <button class="btn-page" id="btnSiguiente">Siguiente →</button>
+    </div>
+</div>
+

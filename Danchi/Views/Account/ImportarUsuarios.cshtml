@@ -1,0 +1,227 @@
+﻿model ResiApp.Models.ImportarUsuariosViewModel
+@{
+    ViewBag.Title = "Importar Usuarios";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .import-container {
+        max-width: 700px;
+        margin: 2.7rem auto 0 auto;
+        background: #fff;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        padding: 2.5rem 2.2rem 2rem 2.2rem;
+    }
+
+    .import-title {
+        color: #1a202c;
+        font-size: 1.875rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-align: center;
+    }
+
+    .import-subtitle {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .import-group {
+        margin-bottom: 1.25rem;
+    }
+
+    .import-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: .5rem;
+        display: block;
+        font-size: 0.95rem;
+    }
+
+    .import-control {
+        border-radius: 0.5rem;
+        border: 1px solid #d1d5db;
+        font-size: 0.95rem;
+        padding: 0.75rem 1rem;
+        color: #374151;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .import-btns {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #f3f4f6;
+    }
+
+    .btn-import {
+        background: #2563eb;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.7rem 1.75rem;
+        border-radius: 0.5rem;
+        border: none;
+        font-size: 0.95rem;
+        cursor: pointer;
+        flex: 1;
+        transition: all 0.2s;
+    }
+
+        .btn-import:hover {
+            background: #1d4ed8;
+        }
+
+    .btn-back {
+        color: #6b7280;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 0.7rem 1.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        transition: all 0.15s;
+    }
+
+        .btn-back:hover {
+            background: #f9fafb;
+            color: #374151;
+            text-decoration: none;
+        }
+
+    .result-box {
+        border-radius: 0.6rem;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .result-success {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+    }
+
+    .result-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+    }
+
+    .result-warn {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+    }
+
+    .result-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .result-success .result-title {
+        color: #15803d;
+    }
+
+    .result-error .result-title {
+        color: #b91c1c;
+    }
+
+    .result-warn .result-title {
+        color: #92400e;
+    }
+
+    .result-list {
+        font-size: 0.82rem;
+        color: #64748b;
+        margin: 0;
+        padding-left: 1.2rem;
+    }
+
+    .plantilla-hint {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.5rem;
+        padding: 0.85rem 1rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.85rem;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+</style>
+
+<div class="import-container">
+    <div class="import-title">Importar Usuarios</div>
+    <div class="import-subtitle">Carga masiva de usuarios desde un archivo Excel</div>
+
+    <div class="plantilla-hint">
+        <i class="fas fa-info-circle" style="color:#2563eb;flex-shrink:0;"></i>
+        Descarga la plantilla, llénala y súbela aquí.
+        <a href="@Url.Action("DescargarPlantillaUsuarios", "Account")" style="color:#2563eb;font-weight:600;margin-left:auto;white-space:nowrap;">
+            <i class="fas fa-download"></i> Descargar plantilla
+        </a>
+    </div>
+
+    @if (Model != null && Model.Procesado)
+    {
+        if (Model.Creados > 0)
+        {
+    <div class="result-box result-success">
+        <div class="result-title"><i class="fas fa-check-circle"></i> @Model.Creados usuario(s) creado(s) exitosamente</div>
+    </div>
+        }
+        if (Model.Advertencias.Count > 0)
+        {
+    <div class="result-box result-warn">
+        <div class="result-title"><i class="fas fa-exclamation-triangle"></i> Advertencias (@Model.Advertencias.Count)</div>
+        <ul class="result-list">
+            @foreach (var w in Model.Advertencias) {
+            <li>@w</li>
+ }
+        </ul>
+    </div>
+        }
+        if (Model.Errores.Count > 0)
+        {
+    <div class="result-box result-error">
+        <div class="result-title"><i class="fas fa-times-circle"></i> Filas con error (@Model.Errores.Count)</div>
+        <ul class="result-list">
+            @foreach (var e in Model.Errores) {
+            <li>@e</li>
+ }
+        </ul>
+    </div>
+        }
+    }
+
+    @if (Model != null && !string.IsNullOrEmpty(Model.Error))
+    {
+    <div class="result-box result-error">
+        <div class="result-title"><i class="fas fa-times-circle"></i> Error</div>
+        <p style="font-size:0.85rem;color:#b91c1c;margin:0;">@Model.Error</p>
+    </div>
+    }
+
+    @using (Html.BeginForm("ImportarUsuarios", "Account", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+    @Html.AntiForgeryToken()
+    <div class="import-group">
+        <label class="import-label">Archivo Excel (.xlsx)</label>
+        <input type="file" name="archivoExcel" class="import-control" accept=".xlsx" required />
+    </div>
+    <div class="import-btns">
+        <a href="@Url.Action("Index", "Account")" class="btn-back">
+            <i class="fas fa-arrow-left"></i>&nbsp; Cancelar
+        </a>
+        <button type="submit" class="btn-import">
+            <i class="fas fa-upload"></i>&nbsp; Importar
+        </button>
+    </div>
+    }
+</div>

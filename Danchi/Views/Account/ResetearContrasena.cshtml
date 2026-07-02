@@ -1,0 +1,184 @@
+@model ResiApp.Models.ResetContrasenaViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nueva contrase&ntilde;a - ResiApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+        html, body { height:100%; font-family:'Inter','Segoe UI',sans-serif; }
+        .login-wrapper { display:flex; min-height:100vh; }
+        .login-left {
+            flex:1; background:#0f172a;
+            background-image: radial-gradient(ellipse at 30% 30%,rgba(37,99,235,.2) 0%,transparent 60%),
+                              radial-gradient(ellipse at 80% 80%,rgba(124,58,237,.15) 0%,transparent 55%);
+            display:flex; flex-direction:column; align-items:center;
+            justify-content:center; padding:3rem 2.5rem; position:relative; overflow:hidden;
+        }
+        .login-left::before {
+            content:''; position:absolute; inset:0;
+            background-image: linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),
+                              linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);
+            background-size:50px 50px;
+        }
+        .left-content { position:relative; z-index:1; text-align:center; max-width:340px; }
+        .left-logo { width:64px; height:64px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:16px; display:flex; align-items:center; justify-content:center; margin:0 auto 1.5rem; }
+        .left-logo img { width:36px; height:36px; object-fit:contain; }
+        .left-title { font-size:1.8rem; font-weight:800; color:#f8fafc; line-height:1.15; letter-spacing:-.03em; margin-bottom:.8rem; }
+        .left-title span { background:linear-gradient(135deg,#60a5fa,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .left-desc { font-size:.9rem; color:#64748b; line-height:1.7; }
+
+        .login-right { width:420px; min-width:360px; background:#f8fafc; display:flex; align-items:center; justify-content:center; padding:2.5rem 2rem; }
+        .login-form-wrap { width:100%; max-width:360px; }
+        .form-header { margin-bottom:1.75rem; }
+        .form-header h2 { font-size:1.5rem; font-weight:700; color:#1e293b; letter-spacing:-.025em; margin-bottom:.35rem; }
+        .form-header p  { font-size:.87rem; color:#64748b; line-height:1.5; }
+
+        .form-group { margin-bottom:1rem; }
+        label.field-label { display:block; font-size:.8rem; font-weight:600; color:#374151; margin-bottom:.4rem; }
+        .input-wrap { position:relative; }
+        .input-icon { position:absolute; left:.85rem; top:50%; transform:translateY(-50%); color:#9ca3af; font-size:.85rem; pointer-events:none; z-index:2; }
+        .pw-toggle { position:absolute; right:.85rem; top:50%; transform:translateY(-50%); color:#9ca3af; cursor:pointer; font-size:.85rem; z-index:2; padding:.15rem; transition:color .15s; }
+        .pw-toggle:hover { color:#6b7280; }
+        .form-input { width:100%; padding:.72rem 2.5rem; border:1.5px solid #e2e8f0; border-radius:9px; font-size:.9rem; color:#1e293b; background:#fff; font-family:inherit; transition:all .2s; outline:none; }
+        .form-input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+        .form-input::placeholder { color:#c4c9d4; }
+
+        /* Indicador de fortaleza */
+        .strength-bar { height:4px; border-radius:4px; margin-top:.4rem; background:#e2e8f0; overflow:hidden; }
+        .strength-fill { height:100%; border-radius:4px; width:0; transition:width .3s,background .3s; }
+        .strength-label { font-size:.73rem; color:#94a3b8; margin-top:.25rem; }
+
+        .text-danger { color:#ef4444; font-size:.78rem; margin-top:.3rem; display:block; }
+        .alert-danger { background:#fef2f2; border:1px solid #fecaca; color:#dc2626; border-radius:8px; padding:.7rem 1rem; margin-bottom:1.25rem; font-size:.83rem; font-weight:600; }
+
+        .btn-submit { width:100%; padding:.8rem; background:#2563eb; color:#fff; font-size:.92rem; font-weight:600; border:none; border-radius:9px; cursor:pointer; font-family:inherit; transition:all .2s; box-shadow:0 2px 8px rgba(37,99,235,.3); display:flex; align-items:center; justify-content:center; gap:.5rem; margin-top:.5rem; }
+        .btn-submit:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 4px 14px rgba(37,99,235,.4); }
+
+        .form-footer { margin-top:2rem; padding-top:1.25rem; border-top:1px solid #e2e8f0; text-align:center; font-size:.78rem; color:#94a3b8; }
+
+        @@media (max-width:768px) {
+            .login-left { display:none; }
+            .login-right { width:100%; min-width:unset; background:#f1f5f9; }
+            .login-form-wrap { background:#fff; border-radius:14px; padding:2rem 1.5rem; box-shadow:0 4px 24px rgba(0,0,0,.07); }
+        }
+    </style>
+</head>
+<body>
+<div class="login-wrapper">
+
+    <!-- Izquierda: marca -->
+    <div class="login-left">
+        <div class="left-content">
+            <div class="left-logo">
+                <img src="~/Content/images/resiapp_favicon.png" alt="ResiApp" />
+            </div>
+            <h2 class="left-title">
+                Crea tu nueva<br /><span>Contrase&ntilde;a</span>
+            </h2>
+            <p class="left-desc">
+                Elige una contrase&ntilde;a segura de al menos 6 caracteres.
+                Una vez guardada podr&aacute;s iniciar sesi&oacute;n normalmente.
+            </p>
+        </div>
+    </div>
+
+    <!-- Derecha: formulario -->
+    <div class="login-right">
+        <div class="login-form-wrap">
+            <div class="form-header">
+                <h2>Nueva contrase&ntilde;a</h2>
+                <p>Ingresa y confirma tu nueva contrase&ntilde;a.</p>
+            </div>
+
+            @using (Html.BeginForm("ResetearContrasena", "Account", FormMethod.Post, new { autocomplete = "off" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.Token)
+                @Html.ValidationSummary(true, "", new { @class = "alert-danger" })
+
+                <div class="form-group">
+                    <label class="field-label">Nueva contrase&ntilde;a</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        @Html.PasswordFor(m => m.NuevaContrasena, new {
+                            @class = "form-input",
+                            placeholder = "M&iacute;nimo 6 caracteres",
+                            id = "pw1"
+                        })
+                        <span class="pw-toggle" onclick="togglePw('pw1','ico1')">
+                            <i class="fas fa-eye" id="ico1"></i>
+                        </span>
+                    </div>
+                    <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+                    <div class="strength-label" id="strengthLabel"></div>
+                    @Html.ValidationMessageFor(m => m.NuevaContrasena, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <label class="field-label">Confirmar contrase&ntilde;a</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock input-icon"></i>
+                        @Html.PasswordFor(m => m.ConfirmarContrasena, new {
+                            @class = "form-input",
+                            placeholder = "Repite la contrase&ntilde;a",
+                            id = "pw2"
+                        })
+                        <span class="pw-toggle" onclick="togglePw('pw2','ico2')">
+                            <i class="fas fa-eye" id="ico2"></i>
+                        </span>
+                    </div>
+                    @Html.ValidationMessageFor(m => m.ConfirmarContrasena, "", new { @class = "text-danger" })
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-key"></i> Guardar contrase&ntilde;a
+                </button>
+            }
+
+            <div class="form-footer">&copy; @DateTime.Now.Year - ResiApp</div>
+        </div>
+    </div>
+
+</div>
+<script>
+    function togglePw(fieldId, iconId) {
+        var f = document.getElementById(fieldId);
+        var i = document.getElementById(iconId);
+        if (f.type === 'password') { f.type = 'text';     i.classList.replace('fa-eye','fa-eye-slash'); }
+        else                       { f.type = 'password'; i.classList.replace('fa-eye-slash','fa-eye'); }
+    }
+
+    // Indicador de fortaleza de contraseña
+    document.getElementById('pw1').addEventListener('input', function () {
+        var v = this.value, score = 0;
+        if (v.length >= 6)  score++;
+        if (v.length >= 10) score++;
+        if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+        if (/[0-9]/.test(v))  score++;
+        if (/[^A-Za-z0-9]/.test(v)) score++;
+
+        var fill  = document.getElementById('strengthFill');
+        var label = document.getElementById('strengthLabel');
+        var levels = [
+            { pct:'0%',   bg:'#e2e8f0', txt:'' },
+            { pct:'25%',  bg:'#ef4444', txt:'Muy d&#233;bil' },
+            { pct:'50%',  bg:'#f97316', txt:'D&#233;bil' },
+            { pct:'75%',  bg:'#eab308', txt:'Aceptable' },
+            { pct:'90%',  bg:'#22c55e', txt:'Fuerte' },
+            { pct:'100%', bg:'#16a34a', txt:'Muy fuerte' }
+        ];
+        var l = levels[score] || levels[0];
+        fill.style.width      = l.pct;
+        fill.style.background = l.bg;
+        label.innerHTML       = l.txt;
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Daniel Esteban\\\\Desktop\\\\SENA\\\\Danchi\\\\Danchi\\\\Danchi\" -Recurse -Force)",
+      "Bash(Select-Object FullName, PSIsContainer)",
+      "Bash(Sort-Object FullName)",
+      "Bash(Format-Table -AutoSize)",
+      "Bash(Out-String -Width 300)",
+      "Bash(Get-Command msbuild *)",
+      "Bash(Select-Object -ExpandProperty Source)",
+      "Bash(Get-Command dotnet *)",
+      "Bash(Get-ChildItem -Recurse -Include \"*.cs\", \"*.config\", \"*.css\", \"csproj\")",
+      "Bash(Select-Object -First 50 FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Daniel Esteban\\\\Desktop\\\\SENA\\\\Danchi\\\\Danchi\\\\Danchi\" -Recurse -Directory)",
+      "Bash(Select-Object -First 30)",
+      "Bash(Format-Table FullName)",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Daniel Esteban\\\\Desktop\\\\SENA\\\\Danchi\\\\Danchi\\\\Danchi\" -Recurse -Filter \"*.cs\")",
+      "Bash(Select-Object Name)",
+      "Bash(Sort-Object Name)"
+    ]
+  }
+}

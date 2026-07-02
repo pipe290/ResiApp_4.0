@@ -1,0 +1,149 @@
+﻿@model ResiApp.Models.Propietario
+@{
+    ViewBag.Title = "Eliminar Propietario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    .prop-delete-container {
+        max-width: 570px;
+        margin: 2.7rem auto 0 auto;
+        background: #fff;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        padding: 2.5rem 2.2rem 2rem 2.2rem;
+    }
+
+    .prop-delete-title {
+        color: #dc2626;
+        font-size: 1.875rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-align: center;
+        letter-spacing: -0.01em;
+    }
+
+    .prop-delete-subtitle {
+        color: #6b7280;
+        font-size: 1rem;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .delete-dl {
+        background: #f9fafb;
+        border-radius: 0.5rem;
+        border: 1px solid #e5e7eb;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+        .delete-dl dt {
+            font-weight: 600;
+            color: #374151;
+            margin-top: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+            .delete-dl dt:first-child {
+                margin-top: 0;
+            }
+
+        .delete-dl dd {
+            color: #6b7280;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+            margin-left: 0;
+        }
+
+    .prop-delete-btns {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f3f4f6;
+    }
+
+    .btn-prop-delete {
+        background: #dc2626;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.7rem 1.75rem;
+        border-radius: 0.5rem;
+        border: none;
+        font-size: 0.95rem;
+        box-shadow: 0 1px 3px rgba(220, 38, 38, 0.2);
+        transition: all 0.2s ease;
+        cursor: pointer;
+        flex: 1;
+    }
+
+        .btn-prop-delete:hover {
+            background: #b91c1c;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-prop-delete i {
+            margin-right: 0.5rem;
+        }
+
+    .prop-back-link {
+        color: #6b7280;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 0.7rem 1.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.5rem;
+        background: #ffffff;
+        transition: all 0.15s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+    }
+
+        .prop-back-link:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+            color: #374151;
+            text-decoration: none;
+        }
+
+        .prop-back-link i {
+            margin-right: 0.5rem;
+        }
+</style>
+<div class="prop-delete-container">
+    <div class="prop-delete-title">¿Eliminar Propietario?</div>
+    <div class="prop-delete-subtitle">
+        ¿Estás seguro que deseas eliminar este propietario?<br>
+        <span style="color:#dc2626;">Esta acción no se puede deshacer.</span>
+    </div>
+    <dl class="delete-dl">
+        <dt>@Html.DisplayNameFor(model => model.Apto.NombreApto)</dt>
+        <dd>@Html.DisplayFor(model => model.Apto.NombreApto)</dd>
+        <dt>@Html.DisplayNameFor(model => model.NumeroDocumento)</dt>
+        <dd>@Html.DisplayFor(model => model.NumeroDocumento)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Apellidos)</dt>
+        <dd>@Html.DisplayFor(model => model.Apellidos)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Nombres)</dt>
+        <dd>@Html.DisplayFor(model => model.Nombres)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Correo)</dt>
+        <dd>@Html.DisplayFor(model => model.Correo)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Telefono)</dt>
+        <dd>@Html.DisplayFor(model => model.Telefono)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Celular)</dt>
+        <dd>@Html.DisplayFor(model => model.Celular)</dd>
+    </dl>
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        <div class="prop-delete-btns">
+            <a href="@Url.Action("Index")" class="prop-back-link">
+                <i class="fas fa-arrow-left"></i> Cancelar
+            </a>
+            <button type="submit" class="btn-prop-delete">
+                <i class="fas fa-trash-alt"></i> Eliminar
+            </button>
+        </div>
+    }
+</div>

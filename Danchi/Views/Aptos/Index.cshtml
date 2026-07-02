@@ -1,0 +1,124 @@
+﻿@model IEnumerable<ResiApp.Models.Apto>
+@{
+    ViewBag.Title = "Apartamentos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            Swal.fire({ icon: 'success', title: '¡Éxito!', text: @Html.Raw(HttpUtility.JavaScriptStringEncode(TempData["SuccessMessage"].ToString(), true)), confirmButtonText: 'Aceptar', timer: 3000, timerProgressBar: true });
+        });
+    </script>
+}
+
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+    <div style="font-size:1.25rem;font-weight:700;display:flex;align-items:center;gap:.5rem;">
+        <i class="fas fa-door-open" style="color:#7c3aed;"></i> Apartamentos
+    </div>
+    <a href="@Url.Action("Create","Aptos")" class="btn-primary-resi">
+        <i class="fas fa-plus"></i> Nuevo Apartamento
+    </a>
+</div>
+
+<div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;">
+    <select id="filtrTorre" onchange="filtrar()" style="border:1px solid #e2e8f0;border-radius:8px;padding:.5rem .9rem;font-size:.88rem;background:#fff;cursor:pointer;">
+        <option value="">🏢 Todas las torres</option>
+        @if (ViewBag.Torres != null)
+        {
+            foreach (var t in ViewBag.Torres as IEnumerable<ResiApp.Models.Torre>)
+            {
+                <option value="@t.NombreTorre">@t.NombreTorre</option>
+            }
+        }
+    </select>
+    <input type="text" id="searchApt" placeholder="🔍 Buscar apartamento..." oninput="filtrar()"
+           style="border:1px solid #e2e8f0;border-radius:8px;padding:.5rem .9rem;font-size:.88rem;width:220px;" />
+    <span id="countBadge" style="font-size:.8rem;font-weight:600;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:.3rem .75rem;">
+        @Model.Count() apto(s)
+    </span>
+</div>
+
+<div class="data-card" style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:1.25rem;">
+    <table style="width:100%;border-collapse:collapse;">
+        <thead>
+            <tr>
+                <th style="background:#f8fafc;color:#475569;font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;padding:.85rem 1rem;border-bottom:1px solid #e2e8f0;">Torre</th>
+                <th style="background:#f8fafc;color:#475569;font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;padding:.85rem 1rem;border-bottom:1px solid #e2e8f0;">Apartamento</th>
+                <th style="background:#f8fafc;color:#475569;font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;padding:.85rem 1rem;border-bottom:1px solid #e2e8f0;">Fecha Creación</th>
+                <th style="background:#f8fafc;color:#475569;font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;padding:.85rem 1rem;border-bottom:1px solid #e2e8f0;text-align:center;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="aptosBody">
+            @foreach (var item in Model)
+            {
+                <tr data-torre="@item.Torre.NombreTorre.ToLower()" data-apto="@item.NombreApto.ToLower()">
+                    <td style="padding:.85rem 1rem;color:#374151;font-size:.87rem;border-bottom:1px solid #f1f5f9;">@item.Torre.NombreTorre</td>
+                    <td style="padding:.85rem 1rem;color:#374151;font-size:.87rem;border-bottom:1px solid #f1f5f9;">@item.NombreApto</td>
+                    <td style="padding:.85rem 1rem;color:#374151;font-size:.87rem;border-bottom:1px solid #f1f5f9;">@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                    <td style="padding:.85rem 1rem;text-align:center;white-space:nowrap;border-bottom:1px solid #f1f5f9;">
+                        <a href="@Url.Action("Edit","Aptos",new{id=item.IdApto})" class="btn-edit" style="background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe;padding:.3rem .75rem;border-radius:6px;font-size:.78rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;margin:.1rem;">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        <a href="@Url.Action("Delete","Aptos",new{id=item.IdApto})" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:.3rem .75rem;border-radius:6px;font-size:.78rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;margin:.1rem;">
+                            <i class="fas fa-trash-alt"></i> Eliminar
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div id="emptyState" style="display:none;text-align:center;padding:3rem;color:#94a3b8;">
+        <i class="fas fa-door-closed" style="font-size:2rem;margin-bottom:.75rem;display:block;"></i>
+        No se encontraron apartamentos.
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #f1f5f9;">
+        <button onclick="cambiarPagina(-1)" id="btnAnterior" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:.4rem 1rem;font-size:.82rem;font-weight:600;color:#374151;cursor:pointer;">← Anterior</button>
+        <span id="pageInfo" style="font-size:.82rem;color:#64748b;font-weight:600;"></span>
+        <button onclick="cambiarPagina(1)" id="btnSiguiente" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:.4rem 1rem;font-size:.82rem;font-weight:600;color:#374151;cursor:pointer;">Siguiente →</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var pageSize = 10;
+        var currentPage = 1;
+        var filasFiltradas = [];
+
+        function filtrar() {
+            var torre = document.getElementById('filtrTorre').value.toLowerCase();
+            var buscar = document.getElementById('searchApt').value.toLowerCase();
+            var filas = Array.from(document.querySelectorAll('#aptosBody tr'));
+
+            filasFiltradas = filas.filter(function (r) {
+                var torreOk = !torre || r.dataset.torre === torre;
+                var buscarOk = !buscar || r.dataset.apto.includes(buscar) || r.dataset.torre.includes(buscar);
+                return torreOk && buscarOk;
+            });
+
+            filas.forEach(function (r) { r.style.display = 'none'; });
+            document.getElementById('countBadge').textContent = filasFiltradas.length + ' apto(s)';
+            document.getElementById('emptyState').style.display = filasFiltradas.length === 0 ? 'block' : 'none';
+            currentPage = 1;
+            renderPagina();
+        }
+
+        function renderPagina() {
+            var totalPages = Math.max(1, Math.ceil(filasFiltradas.length / pageSize));
+            filasFiltradas.forEach(function (r, i) {
+                r.style.display = (i >= (currentPage - 1) * pageSize && i < currentPage * pageSize) ? '' : 'none';
+            });
+            document.getElementById('pageInfo').textContent = 'Página ' + currentPage + ' de ' + totalPages;
+            document.getElementById('btnAnterior').disabled = currentPage === 1;
+            document.getElementById('btnSiguiente').disabled = currentPage === totalPages;
+        }
+
+        function cambiarPagina(dir) {
+            var total = Math.ceil(filasFiltradas.length / pageSize);
+            currentPage = Math.min(Math.max(1, currentPage + dir), total);
+            renderPagina();
+        }
+
+        filtrar();
+    </script>
+}

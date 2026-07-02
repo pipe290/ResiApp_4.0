@@ -1,0 +1,100 @@
+@model ResiApp.Models.Reserva
+@{
+    ViewBag.Title = "Nueva Reserva";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section Styles {
+<style>
+    .reserva-form-container { max-width:600px; margin:2rem auto 0; background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.06); padding:2.25rem 2rem 2rem; }
+    .reserva-form-title     { color:#1a202c; font-size:1.5rem; font-weight:700; margin-bottom:1.5rem; text-align:center; letter-spacing:-.01em; }
+    .reserva-form-group     { margin-bottom:1.25rem; }
+    .reserva-form-label     { font-weight:600; color:#374151; margin-bottom:.45rem; display:block; font-size:.9rem; }
+    .reserva-form-control   { border-radius:8px !important; border:1px solid #d1d5db !important; font-size:.9rem; padding:.65rem 1rem !important; background:#fff !important; color:#374151; width:100%; transition:all .15s; }
+    .reserva-form-control:focus { border-color:#2563eb !important; box-shadow:0 0 0 3px rgba(37,99,235,.1); outline:none; }
+    .reserva-form-btns      { display:flex; gap:.75rem; margin-top:1.75rem; padding-top:1.25rem; border-top:1px solid #f1f5f9; }
+    .btn-reserva-guardar    { flex:1; background:#2563eb; color:#fff; font-weight:600; padding:.65rem 1.5rem; border-radius:8px; border:none; font-size:.9rem; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; justify-content:center; gap:.4rem; }
+    .btn-reserva-guardar:hover { background:#1d4ed8; }
+    .reserva-back-link      { flex:1; color:#6b7280; font-weight:500; text-decoration:none; padding:.65rem 1.5rem; border:1px solid #d1d5db; border-radius:8px; background:#fff; transition:all .15s; display:inline-flex; align-items:center; justify-content:center; gap:.4rem; }
+    .reserva-back-link:hover { background:#f9fafb; border-color:#9ca3af; color:#374151; text-decoration:none; }
+    .text-danger            { color:#dc2626; font-size:.82rem; margin-top:.2rem; display:block; }
+    .zona-info              { background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:.6rem 1rem; font-size:.83rem; color:#1d4ed8; margin-top:.4rem; display:none; }
+    .zona-info i            { margin-right:.35rem; }
+    .validation-summary-errors { background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:.75rem 1rem; margin-bottom:1rem; }
+    .validation-summary-errors ul { margin:0; padding-left:1.2rem; }
+    .validation-summary-errors li { color:#dc2626; font-size:.87rem; }
+</style>
+}
+
+<div class="reserva-form-container">
+    <div class="reserva-form-title"><i class="fas fa-calendar-plus" style="color:#2563eb;margin-right:.5rem;"></i>Nueva Reserva</div>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "validation-summary-errors" })
+
+        <div class="reserva-form-group">
+            <label class="reserva-form-label">Zona Común <span style="color:#dc2626;">*</span></label>
+            @Html.DropDownListFor(m => m.IdZonaComun,
+                (SelectList)ViewBag.IdZonaComun,
+                "— Seleccione una zona —",
+                new { @class = "reserva-form-control", id = "ddlZona" })
+            @Html.ValidationMessageFor(m => m.IdZonaComun, "", new { @class = "text-danger" })
+            <div class="zona-info" id="zonaInfo">
+                <i class="fas fa-info-circle"></i><span id="zonaInfoText"></span>
+            </div>
+        </div>
+
+        <div class="reserva-form-group">
+            <label class="reserva-form-label">Fecha de Reserva <span style="color:#dc2626;">*</span></label>
+            @Html.TextBoxFor(m => m.FechaReserva, "{0:yyyy-MM-dd}", new { @class = "reserva-form-control", type = "date", min = DateTime.Today.ToString("yyyy-MM-dd") })
+            @Html.ValidationMessageFor(m => m.FechaReserva, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="reserva-form-group">
+            <label class="reserva-form-label">Hora de Inicio <span style="color:#dc2626;">*</span></label>
+            @Html.TextBoxFor(m => m.HoraInicio, new { @class = "reserva-form-control", type = "time" })
+            @Html.ValidationMessageFor(m => m.HoraInicio, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="reserva-form-group">
+            <label class="reserva-form-label">Hora de Finalización <span style="color:#dc2626;">*</span></label>
+            @Html.TextBoxFor(m => m.HoraFin, new { @class = "reserva-form-control", type = "time" })
+            @Html.ValidationMessageFor(m => m.HoraFin, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="reserva-form-group">
+            <label class="reserva-form-label">Número de Invitados <span style="color:#dc2626;">*</span></label>
+            @Html.TextBoxFor(m => m.NumInvitados, new { @class = "reserva-form-control", type = "number", min = "1", placeholder = "Ej: 10" })
+            @Html.ValidationMessageFor(m => m.NumInvitados, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="reserva-form-btns">
+            <a href="@Url.Action("Index","Reservas")" class="reserva-back-link"><i class="fas fa-arrow-left"></i> Cancelar</a>
+            <button type="submit" class="btn-reserva-guardar"><i class="fas fa-save"></i> Guardar Reserva</button>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+    var zonasData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+        ((IEnumerable<ResiApp.Models.ZonaComun>)ViewBag.ZonasInfo ?? new List<ResiApp.Models.ZonaComun>())
+            .Select(z => new { z.IdZonaComun, z.Nombre, z.Descripcion, z.Capacidad })
+    ));
+
+    document.getElementById('ddlZona').addEventListener('change', function () {
+        var id = parseInt(this.value);
+        var info = document.getElementById('zonaInfo');
+        var txt  = document.getElementById('zonaInfoText');
+        var zona = zonasData.find(function (z) { return z.IdZonaComun === id; });
+        if (zona) {
+            var desc = zona.Descripcion ? ' — ' + zona.Descripcion : '';
+            txt.textContent = 'Capacidad: ' + zona.Capacidad + ' personas' + desc;
+            info.style.display = 'block';
+        } else {
+            info.style.display = 'none';
+        }
+    });
+</script>
+}

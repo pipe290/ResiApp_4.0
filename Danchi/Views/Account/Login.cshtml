@@ -1,0 +1,494 @@
+@using ResiApp.Models
+@model Login
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iniciar Sesi&oacute;n - ResiApp</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        /* ---- Layout ---- */
+        .login-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ---- Left panel (brand) ---- */
+        .login-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Video de fondo */
+        .login-left-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        /* Overlay oscuro sobre el video */
+        .login-left-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient( 135deg, rgba(8, 18, 45, 0.82) 0%, rgba(15, 23, 42, 0.72) 50%, rgba(8, 18, 45, 0.82) 100% );
+            z-index: 1;
+        }
+
+            .login-left-overlay::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background-image: linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
+                background-size: 50px 50px;
+            }
+
+        .left-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 340px;
+        }
+
+        .left-logo {
+            width: 64px;
+            height: 64px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+
+            .left-logo img {
+                width: 36px;
+                height: 36px;
+                object-fit: contain;
+            }
+
+        .left-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #f8fafc;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.8rem;
+        }
+
+            .left-title span {
+                background: linear-gradient(135deg, #60a5fa, #a78bfa);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+        .left-desc {
+            font-size: 0.9rem;
+            color: #64748b;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+
+        .left-features {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            text-align: left;
+        }
+
+        .left-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.83rem;
+            color: #94a3b8;
+        }
+
+        .left-feature-icon {
+            width: 28px;
+            height: 28px;
+            background: rgba(37,99,235,.15);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: #60a5fa;
+            flex-shrink: 0;
+        }
+
+        /* ---- Right panel (form) ---- */
+        .login-right {
+            width: 420px;
+            min-width: 360px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2.5rem 2rem;
+        }
+
+        .login-form-wrap {
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .form-header {
+            margin-bottom: 2rem;
+        }
+
+            .form-header h2 {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: #1e293b;
+                letter-spacing: -0.025em;
+                margin-bottom: 0.35rem;
+            }
+
+            .form-header p {
+                font-size: 0.87rem;
+                color: #64748b;
+            }
+
+        /* Form group */
+        .form-group {
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            font-size: 0.85rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.72rem 2.5rem 0.72rem 2.5rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            color: #1e293b;
+            background: #ffffff;
+            font-family: inherit;
+            transition: all .2s ease;
+            outline: none;
+        }
+
+            .form-input:focus {
+                border-color: #2563eb;
+                box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+            }
+
+            .form-input::placeholder {
+                color: #c4c9d4;
+            }
+
+        /* Password toggle */
+        .pw-toggle {
+            position: absolute;
+            right: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            cursor: pointer;
+            font-size: 0.85rem;
+            z-index: 2;
+            padding: 0.15rem;
+            transition: color .15s ease;
+        }
+
+            .pw-toggle:hover {
+                color: #6b7280;
+            }
+
+        /* Validation */
+        .text-danger {
+            color: #ef4444;
+            font-size: 0.78rem;
+            margin-top: 0.3rem;
+            display: block;
+        }
+
+        .alert-danger {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.83rem;
+            font-weight: 600;
+        }
+
+        /* Submit button */
+        .btn-login {
+            width: 100%;
+            padding: 0.8rem;
+            background: #2563eb;
+            color: #fff;
+            font-size: 0.92rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all .2s ease;
+            box-shadow: 0 2px 8px rgba(37,99,235,.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+            .btn-login:hover {
+                background: #1d4ed8;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 14px rgba(37,99,235,.4);
+            }
+
+            .btn-login:active {
+                transform: translateY(0);
+            }
+
+        /* Footer */
+        .form-footer {
+            margin-top: 2rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        /* Mobile: stack panels */
+        @@media (max-width: 768px) {
+            .login-left {
+                display: none;
+            }
+
+            .login-right {
+                width: 100%;
+                min-width: unset;
+                background: #f1f5f9;
+            }
+
+            .login-form-wrap {
+                background: #fff;
+                border-radius: 14px;
+                padding: 2rem 1.5rem;
+                box-shadow: 0 4px 24px rgba(0,0,0,.07);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+
+        <!-- Left: Brand -->
+        <div class="login-left">
+
+            <!-- Video de fondo -->
+            <video class="login-left-video" id="bgVideo" autoplay muted loop playsinline
+                   poster="https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=1920">
+                <source src="https://videos.pexels.com/video-files/1739010/1739010-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+            </video>
+            <div class="login-left-overlay"></div>
+
+            <div class="left-content">
+                <div class="left-logo">
+                    <img src="~/Content/images/resiapp_favicon.png" alt="ResiApp" />
+                </div>
+                <h2 class="left-title">
+                    Bienvenido a<br /><span>ResiApp</span>
+                </h2>
+                <p class="left-desc">
+                    La plataforma integral para la gesti&oacute;n de propiedad horizontal.
+                </p>
+                <div class="left-features">
+                    <div class="left-feature">
+                        <div class="left-feature-icon"><i class="fas fa-calendar-check"></i></div>
+                        Reservas de zonas comunes
+                    </div>
+                    <div class="left-feature">
+                        <div class="left-feature-icon"><i class="fas fa-envelope"></i></div>
+                        Mensajer&iacute;a interna
+                    </div>
+                    <div class="left-feature">
+                        <div class="left-feature-icon"><i class="fas fa-bullhorn"></i></div>
+                        Avisos y comunicados
+                    </div>
+                    <div class="left-feature">
+                        <div class="left-feature-icon"><i class="fas fa-calendar-alt"></i></div>
+                        Eventos comunitarios
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Form -->
+        <div class="login-right">
+            <div class="login-form-wrap">
+                <div class="form-header">
+                    <h2>Iniciar sesi&oacute;n</h2>
+                    <p>Ingresa tus credenciales para continuar</p>
+                </div>
+
+                @if (TempData["ContrasenaReset"] != null)
+                {
+                    <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;border-radius:8px;padding:.8rem 1rem;margin-bottom:1.25rem;font-size:.84rem;font-weight:600;">
+                        <i class="fas fa-check-circle"></i>
+                        &iexcl;Contrase&ntilde;a actualizada! Ya puedes iniciar sesi&oacute;n.
+                    </div>
+                }
+                @if (TempData["TokenInvalido"] != null)
+                {
+                    <div style="background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:8px;padding:.8rem 1rem;margin-bottom:1.25rem;font-size:.84rem;font-weight:600;">
+                        <i class="fas fa-exclamation-circle"></i>
+                        El enlace de recuperaci&oacute;n no es v&aacute;lido o ha expirado.
+                    </div>
+                }
+                @if (Model != null)
+                {
+                    using (Html.BeginForm("Login", "Account", FormMethod.Post, new { @autocomplete = "off" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "alert-danger" })
+
+                        <div class="form-group">
+                            <label class="field-label">Correo electr&oacute;nico</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-envelope input-icon"></i>
+                                @Html.TextBoxFor(m => m.Email, new
+                                {
+                                    @class = "form-input",
+                                    placeholder = "correo@ejemplo.com",
+                                    autofocus = "autofocus"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            <label class="field-label">Contrase&ntilde;a</label>
+                            <div class="input-wrap">
+                                <i class="fas fa-lock input-icon"></i>
+                                @Html.PasswordFor(m => m.Password, new
+                                {
+                                    @class = "form-input",
+                                    placeholder = "••••••••",
+                                    id = "passwordField"
+                                })
+                                <span class="pw-toggle" onclick="togglePassword()" title="Mostrar/ocultar">
+                                    <i class="fas fa-eye" id="pwIcon"></i>
+                                </span>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                        </div>
+
+                        <button type="submit" class="btn-login">
+                            <i class="fas fa-sign-in-alt"></i> Iniciar sesi&oacute;n
+                        </button>
+
+                        <div style="text-align:right;margin-top:.75rem;">
+                            <a href="@Url.Action("OlvideContrasena","Account")"
+                               style="font-size:.8rem;color:#64748b;text-decoration:none;font-weight:500;">
+                                &iquest;Olvidaste tu contrase&ntilde;a?
+                            </a>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p style="color:#ef4444;text-align:center;font-size:.9rem;">
+                        Error al cargar el formulario. Por favor recarga la p&aacute;gina.
+                    </p>
+                }
+
+                <div class="form-footer">
+                    &copy; @DateTime.Now.Year - ResiApp
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Rotación de videos de fondo
+        var videos = [
+            "https://videos.pexels.com/video-files/1739010/1739010-uhd_2560_1440_25fps.mp4",
+            "https://videos.pexels.com/video-files/4782135/4782135-uhd_2560_1440_30fps.mp4",
+            "https://videos.pexels.com/video-files/2795405/2795405-uhd_2560_1440_30fps.mp4"
+        ];
+        var actual = 0;
+        setInterval(function () {
+            var vid = document.getElementById('bgVideo');
+            actual = (actual + 1) % videos.length;
+            vid.style.opacity = '0';
+            vid.style.transition = 'opacity 0.8s ease';
+            setTimeout(function () {
+                vid.src = videos[actual];
+                vid.load();
+                vid.play();
+                vid.style.opacity = '1';
+            }, 500);
+        }, 15000);
+
+        function togglePassword() {
+            var field = document.getElementById('passwordField');
+            var icon = document.getElementById('pwIcon');
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>
+

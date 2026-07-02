@@ -1,0 +1,246 @@
+@model ResiApp.Models.UsuarioDashboardViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Inicio";
+}
+
+@section Styles {
+<style>
+    .user-dash { max-width: 1100px; margin: 0 auto; }
+
+    /* Hero */
+    .user-hero { background: linear-gradient(135deg,#1e3a8a 0%,#2563eb 60%,#1d4ed8 100%); border-radius:14px; padding:2rem 2.25rem; color:#fff; margin-bottom:1.5rem; position:relative; overflow:hidden; }
+    .user-hero::before { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; background:rgba(255,255,255,.07); border-radius:50%; }
+    .user-hero::after  { content:''; position:absolute; bottom:-40px; right:100px; width:160px; height:160px; background:rgba(255,255,255,.05); border-radius:50%; }
+    .user-hero-content { position:relative; z-index:1; }
+    .user-hero-greeting { font-size:.82rem; font-weight:600; color:rgba(255,255,255,.65); text-transform:uppercase; letter-spacing:.08em; margin-bottom:.35rem; }
+    .user-hero-name { font-size:1.7rem; font-weight:800; letter-spacing:-.025em; line-height:1.15; margin-bottom:.5rem; }
+    .user-hero-sub { font-size:.88rem; color:rgba(255,255,255,.65); }
+
+    /* Layout */
+    .user-main { display:grid; grid-template-columns:1fr 300px; gap:1.25rem; align-items:start; margin-bottom:1.25rem; }
+
+    /* Secciones */
+    .u-section { background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+    .section-header { padding:.9rem 1.2rem; border-bottom:1px solid #f1f5f9; display:flex; align-items:center; justify-content:space-between; }
+    .section-title  { display:flex; align-items:center; gap:.5rem; font-size:.87rem; font-weight:700; color:#1e293b; }
+    .section-title-icon { width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:.75rem; }
+    .section-link { font-size:.77rem; color:#2563eb; text-decoration:none; font-weight:600; }
+    .section-link:hover { text-decoration:underline; }
+
+    /* Messages */
+    .msg-item { padding:.85rem 1.2rem; border-bottom:1px solid #f8fafc; display:flex; align-items:center; gap:.85rem; transition:background .15s; }
+    .msg-item:last-child { border-bottom:none; }
+    .msg-item:hover { background:#f9fafb; }
+    .msg-unread-dot { width:7px; height:7px; background:#2563eb; border-radius:50%; flex-shrink:0; }
+    .msg-body { flex:1; overflow:hidden; }
+    .msg-subject { font-size:.86rem; font-weight:600; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:.12rem; }
+    .msg-date { font-size:.74rem; color:#94a3b8; }
+    .btn-msg-ver { background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; border-radius:6px; padding:.28rem .65rem; font-size:.75rem; font-weight:600; text-decoration:none; white-space:nowrap; transition:all .15s; display:inline-flex; align-items:center; gap:.3rem; flex-shrink:0; }
+    .btn-msg-ver:hover { background:#dbeafe; color:#1d4ed8; text-decoration:none; }
+
+    /* Reservas */
+    .reserva-item { padding:.85rem 1.2rem; border-bottom:1px solid #f8fafc; display:flex; align-items:center; gap:.9rem; transition:background .15s; }
+    .reserva-item:last-child { border-bottom:none; }
+    .reserva-item:hover { background:#f9fafb; }
+    .reserva-zona-icon { width:36px; height:36px; border-radius:9px; background:#eff6ff; color:#2563eb; display:flex; align-items:center; justify-content:center; font-size:.9rem; flex-shrink:0; }
+    .reserva-body { flex:1; overflow:hidden; }
+    .reserva-zona-nombre { font-size:.87rem; font-weight:600; color:#1e293b; margin-bottom:.1rem; }
+    .reserva-fecha { font-size:.75rem; color:#94a3b8; }
+
+    /* Badges estado */
+    .badge { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .6rem; border-radius:20px; font-size:.72rem; font-weight:700; white-space:nowrap; flex-shrink:0; }
+    .badge-pendiente { background:#fef9c3; color:#a16207; border:1px solid #fde68a; }
+    .badge-aprobada  { background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; }
+    .badge-rechazada { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; }
+    .badge-cancelada { background:#f1f5f9; color:#64748b; border:1px solid #cbd5e1; }
+
+    /* Quick access */
+    .quick-access { display:flex; flex-direction:column; gap:.8rem; }
+    .quick-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:1.1rem 1.25rem; box-shadow:0 1px 3px rgba(0,0,0,.06); text-decoration:none; color:inherit; display:flex; align-items:center; gap:.9rem; transition:all .2s; }
+    .quick-card:hover { text-decoration:none; color:inherit; transform:translateX(3px); box-shadow:0 4px 12px rgba(0,0,0,.08); border-color:#bfdbfe; }
+    .quick-card-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
+    .quick-card-title { font-size:.87rem; font-weight:700; color:#1e293b; margin-bottom:.1rem; }
+    .quick-card-desc  { font-size:.74rem; color:#94a3b8; }
+    .quick-card-arrow { margin-left:auto; color:#cbd5e1; font-size:.8rem; flex-shrink:0; }
+
+    /* Zonas disponibles */
+    .zonas-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:.85rem; padding:1.1rem 1.2rem; }
+    .zona-card  { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:.9rem 1rem; text-decoration:none; color:inherit; transition:all .15s; display:flex; flex-direction:column; gap:.35rem; }
+    .zona-card:hover { background:#eff6ff; border-color:#bfdbfe; color:inherit; text-decoration:none; }
+    .zona-card-nombre { font-size:.88rem; font-weight:700; color:#1e293b; }
+    .zona-card-cap    { font-size:.75rem; color:#64748b; display:flex; align-items:center; gap:.3rem; }
+    .zona-card-desc   { font-size:.74rem; color:#94a3b8; margin-top:.1rem; }
+    .zona-card-btn    { margin-top:.4rem; font-size:.76rem; font-weight:600; color:#2563eb; display:inline-flex; align-items:center; gap:.3rem; }
+
+    .empty-state { padding:2rem 1.25rem; text-align:center; color:#94a3b8; font-size:.84rem; }
+    .empty-state i { font-size:1.8rem; margin-bottom:.6rem; color:#e2e8f0; display:block; }
+
+    @@media (max-width:768px) {
+        .user-main { grid-template-columns:1fr; }
+        .user-hero  { padding:1.5rem 1.25rem; }
+        .user-hero-name { font-size:1.4rem; }
+    }
+</style>
+}
+
+<div class="user-dash">
+
+    <!-- Hero -->
+    <div class="user-hero">
+        <div class="user-hero-content">
+            <div class="user-hero-greeting">Bienvenido de nuevo</div>
+            <div class="user-hero-name">@Model.NombreCompleto</div>
+            <div class="user-hero-sub">
+                <i class="fas fa-home" style="margin-right:.4rem;opacity:.7;"></i>
+                Portal Residencial ResiApp
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes + Acceso rápido -->
+    <div class="user-main">
+
+        <!-- Mensajes no leídos -->
+        <div class="u-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <div class="section-title-icon" style="background:#eff6ff;color:#2563eb;"><i class="fas fa-envelope"></i></div>
+                    Mensajes no le&iacute;dos
+                </div>
+                <a href="@Url.Action("Index","Mensajes")" class="section-link">Ver todos <i class="fas fa-arrow-right" style="font-size:.7rem;"></i></a>
+            </div>
+            @if (Model.MensajesNoLeidos != null && Model.MensajesNoLeidos.Any())
+            {
+                foreach (var m in Model.MensajesNoLeidos)
+                {
+                    <div class="msg-item">
+                        <div class="msg-unread-dot"></div>
+                        <div class="msg-body">
+                            <div class="msg-subject">@m.Asunto</div>
+                            <div class="msg-date">@m.FechaEnvio.ToString("dd MMM yyyy, HH:mm")</div>
+                        </div>
+                        <a href="@Url.Action("Details","Mensajes",new{id=m.IdMensaje})" class="btn-msg-ver"><i class="fas fa-eye"></i> Ver</a>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-state"><i class="fas fa-inbox"></i>No tienes mensajes nuevos</div>
+            }
+        </div>
+
+        <!-- Acceso rápido -->
+        <div class="quick-access">
+            <a href="@Url.Action("Create","Reservas")" class="quick-card">
+                <div class="quick-card-icon" style="background:#eff6ff;color:#2563eb;"><i class="fas fa-plus-circle"></i></div>
+                <div>
+                    <div class="quick-card-title">Solicitar Reserva</div>
+                    <div class="quick-card-desc">Nueva solicitud</div>
+                </div>
+                <i class="fas fa-chevron-right quick-card-arrow"></i>
+            </a>
+            <a href="@Url.Action("Index","Reservas")" class="quick-card">
+                <div class="quick-card-icon" style="background:#f0fdf4;color:#059669;"><i class="fas fa-calendar-check"></i></div>
+                <div>
+                    <div class="quick-card-title">Mis Reservas</div>
+                    <div class="quick-card-desc">Ver historial</div>
+                </div>
+                <i class="fas fa-chevron-right quick-card-arrow"></i>
+            </a>
+            <a href="@Url.Action("AvisoView","Avisos")" class="quick-card">
+                <div class="quick-card-icon" style="background:#fffbeb;color:#d97706;"><i class="fas fa-bullhorn"></i></div>
+                <div>
+                    <div class="quick-card-title">Avisos</div>
+                    <div class="quick-card-desc">Comunicados</div>
+                </div>
+                <i class="fas fa-chevron-right quick-card-arrow"></i>
+            </a>
+            <a href="@Url.Action("Index","Mensajes")" class="quick-card">
+                <div class="quick-card-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="fas fa-paper-plane"></i></div>
+                <div>
+                    <div class="quick-card-title">Mensajes</div>
+                    <div class="quick-card-desc">Bandeja de entrada</div>
+                </div>
+                <i class="fas fa-chevron-right quick-card-arrow"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Mis últimas reservas -->
+    <div class="u-section" style="margin-bottom:1.25rem;">
+        <div class="section-header">
+            <div class="section-title">
+                <div class="section-title-icon" style="background:#f0fdf4;color:#059669;"><i class="fas fa-calendar-check"></i></div>
+                Mis &uacute;ltimas reservas
+            </div>
+            <a href="@Url.Action("Create","Reservas")" class="section-link"><i class="fas fa-plus" style="font-size:.7rem;"></i> Solicitar nueva</a>
+        </div>
+        @if (Model.MisReservas != null && Model.MisReservas.Any())
+        {
+            foreach (var r in Model.MisReservas)
+            {
+                <div class="reserva-item">
+                    <div class="reserva-zona-icon"><i class="fas fa-map-marker-alt"></i></div>
+                    <div class="reserva-body">
+                        <div class="reserva-zona-nombre">@(r.ZonaComun?.Nombre ?? "—")</div>
+                        <div class="reserva-fecha">
+                            @r.FechaReserva.ToString("dd MMM yyyy") &nbsp;·&nbsp;
+                            @r.HoraInicio.ToString(@"hh\:mm") – @r.HoraFin.ToString(@"hh\:mm")
+                        </div>
+                    </div>
+                    @switch (r.Estado)
+                    {
+                        case "Pendiente":
+                            <span class="badge badge-pendiente"><i class="fas fa-clock"></i> Pendiente</span>
+                            break;
+                        case "Aprobada":
+                            <span class="badge badge-aprobada"><i class="fas fa-check-circle"></i> Aprobada</span>
+                            break;
+                        case "Rechazada":
+                            <span class="badge badge-rechazada"><i class="fas fa-times-circle"></i> Rechazada</span>
+                            break;
+                        default:
+                            <span class="badge badge-cancelada"><i class="fas fa-ban"></i> Cancelada</span>
+                            break;
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-calendar-times"></i>
+                Aún no tienes reservas. <a href="@Url.Action("Create","Reservas")" style="color:#2563eb;">Solicita una ahora</a>
+            </div>
+        }
+    </div>
+
+    <!-- Zonas disponibles para reservar -->
+    @if (Model.ZonasDisponibles != null && Model.ZonasDisponibles.Any())
+    {
+    <div class="u-section">
+        <div class="section-header">
+            <div class="section-title">
+                <div class="section-title-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="fas fa-map-marker-alt"></i></div>
+                Zonas disponibles para reservar
+            </div>
+        </div>
+        <div class="zonas-grid">
+            @foreach (var z in Model.ZonasDisponibles)
+            {
+                <a href="@Url.Action("Create","Reservas")" class="zona-card">
+                    <div class="zona-card-nombre">@z.Nombre</div>
+                    <div class="zona-card-cap"><i class="fas fa-users"></i> @z.Capacidad personas</div>
+                    @if (!string.IsNullOrEmpty(z.Descripcion))
+                    {
+                        <div class="zona-card-desc">@z.Descripcion</div>
+                    }
+                    <div class="zona-card-btn"><i class="fas fa-calendar-plus"></i> Solicitar</div>
+                </a>
+            }
+        </div>
+    </div>
+    }
+
+</div>

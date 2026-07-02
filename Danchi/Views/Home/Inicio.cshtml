@@ -1,0 +1,357 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>ResiApp - Gestión Residencial</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Video de fondo */
+        .hero-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+        }
+
+        /* Overlay oscuro */
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient( 135deg, rgba(8, 18, 45, 0.82) 0%, rgba(15, 23, 42, 0.72) 50%, rgba(8, 18, 45, 0.82) 100% );
+            z-index: 1;
+        }
+
+            .hero-overlay::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background-image: linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+                background-size: 60px 60px;
+            }
+
+        /* Botones de cambio de video */
+        .video-switcher {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 10;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .video-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.35);
+            border: none;
+            cursor: pointer;
+            transition: all .2s ease;
+            padding: 0;
+        }
+
+            .video-dot.active {
+                background: #ffffff;
+                transform: scale(1.3);
+            }
+
+        /* Content */
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 580px;
+            animation: fadeUp .7s ease both;
+        }
+
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-logo-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 72px;
+            height: 72px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 18px;
+            backdrop-filter: blur(12px);
+            margin-bottom: 1.75rem;
+        }
+
+            .hero-logo-wrap img {
+                width: 40px;
+                height: 40px;
+                object-fit: contain;
+            }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(37,99,235,.18);
+            border: 1px solid rgba(37,99,235,.35);
+            color: #93c5fd;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.38rem 0.9rem;
+            border-radius: 100px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.02em;
+            backdrop-filter: blur(8px);
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            background: #60a5fa;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .6;
+                transform: scale(.8);
+            }
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 5.5vw, 3.2rem);
+            font-weight: 800;
+            color: #f8fafc;
+            line-height: 1.1;
+            letter-spacing: -0.035em;
+            margin-bottom: 1.1rem;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+
+            .hero-title .gradient-text {
+                background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+
+        .hero-desc {
+            font-size: 1.05rem;
+            color: #cbd5e1;
+            line-height: 1.75;
+            margin-bottom: 2.25rem;
+            text-shadow: 0 1px 8px rgba(0,0,0,0.4);
+        }
+
+        .btn-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 0.97rem;
+            font-weight: 600;
+            padding: 0.88rem 2rem;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all .25s ease;
+            box-shadow: 0 4px 20px rgba(37,99,235,.5);
+            letter-spacing: -0.01em;
+        }
+
+            .btn-cta:hover {
+                background: #1d4ed8;
+                color: #fff;
+                text-decoration: none;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 28px rgba(37,99,235,.6);
+            }
+
+        .btn-cta-arrow {
+            transition: transform .2s ease;
+        }
+
+        .btn-cta:hover .btn-cta-arrow {
+            transform: translateX(4px);
+        }
+
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.25rem 2rem;
+            margin-top: 2.5rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.82rem;
+            color: #94a3b8;
+        }
+
+        .feature-item-dot {
+            width: 5px;
+            height: 5px;
+            background: #3b82f6;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        @@media (max-width: 480px) {
+            .hero-content {
+                max-width: 100%;
+            }
+
+            .hero-features {
+                gap: 0.75rem 1.5rem;
+            }
+
+            .video-switcher {
+                bottom: 1rem;
+                right: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+
+        <!-- Video de fondo -->
+        <video class="hero-video" id="bgVideo" autoplay muted loop playsinline
+               poster="https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=1920">
+            <source src="https://videos.pexels.com/video-files/1739010/1739010-uhd_2560_1440_25fps.mp4" type="video/mp4" />
+        </video>
+
+        <!-- Overlay -->
+        <div class="hero-overlay"></div>
+
+        <!-- Puntitos para cambiar video -->
+        <div class="video-switcher">
+            <button class="video-dot active" onclick="cambiarVideo(0)" title="Piscina"></button>
+            <button class="video-dot" onclick="cambiarVideo(1)" title="Conjunto residencial"></button>
+            <button class="video-dot" onclick="cambiarVideo(2)" title="Canchas y zonas verdes"></button>
+        </div>
+
+        <!-- Contenido -->
+        <div class="hero-content">
+            <div class="hero-logo-wrap">
+                <img src="@Url.Content("~/Content/images/resiapp_favicon.png")" alt="ResiApp" />
+            </div>
+
+            <div class="hero-badge">
+                <span class="badge-dot"></span>
+                Plataforma de Gestión Residencial
+            </div>
+
+            <h1 class="hero-title">
+                Tu comunidad,<br />
+                <span class="gradient-text">mejor conectada</span>
+            </h1>
+
+            <p class="hero-desc">
+                Simplifica la administración de tu propiedad horizontal.<br />
+                Reservas, avisos, eventos y mensajería en un solo lugar.
+            </p>
+
+            <a href="@Url.Action("Login", "Account")" class="btn-cta">
+                Acceder al Portal
+                <svg class="btn-cta-arrow" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+            </a>
+
+            <div class="hero-features">
+                <div class="feature-item"><span class="feature-item-dot"></span>Reservas en línea</div>
+                <div class="feature-item"><span class="feature-item-dot"></span>Mensajería interna</div>
+                <div class="feature-item"><span class="feature-item-dot"></span>Eventos comunitarios</div>
+                <div class="feature-item"><span class="feature-item-dot"></span>Avisos importantes</div>
+            </div>
+        </div>
+    </div>
+
+    <script>// Videos de conjuntos residenciales: piscina, edificios, zonas verdes
+        var videos = [
+            "https://videos.pexels.com/video-files/1739010/1739010-uhd_2560_1440_25fps.mp4",   // piscina lujo
+            "https://videos.pexels.com/video-files/4782135/4782135-uhd_2560_1440_30fps.mp4",   // conjunto residencial aéreo
+            "https://videos.pexels.com/video-files/2795405/2795405-uhd_2560_1440_30fps.mp4"    // edificios modernos
+        ];
+
+        var posters = [
+            "https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=1920",
+            "https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=1920",
+            "https://images.pexels.com/photos/1732414/pexels-photo-1732414.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        ];
+
+        var actual = 0;
+
+        function cambiarVideo(idx) {
+            var vid = document.getElementById('bgVideo');
+            var dots = document.querySelectorAll('.video-dot');
+
+            dots[actual].classList.remove('active');
+            actual = idx;
+            dots[actual].classList.add('active');
+
+            vid.style.opacity = '0';
+            vid.style.transition = 'opacity 0.6s ease';
+
+            setTimeout(function() {
+                vid.src = videos[idx];
+                vid.poster = posters[idx];
+                vid.load();
+                vid.play();
+                vid.style.opacity = '1';
+            }, 400);
+        }
+
+        // Cambio automático cada 15 segundos
+        setInterval(function() {
+            var siguiente = (actual + 1) % videos.length;
+            cambiarVideo(siguiente);
+        }, 15000);</script>
+</body>
+</html>
+
+

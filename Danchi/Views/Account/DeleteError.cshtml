@@ -1,0 +1,301 @@
+@model ResiApp.Models.DeleteUserBlockedViewModel
+@{
+    ViewBag.Title = "No se puede eliminar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+<style>
+    .del-wrap {
+        max-width: 720px;
+        margin: 2rem auto;
+    }
+
+    /* Cabecera de error */
+    .del-header {
+        background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+        border: 1px solid #fecaca;
+        border-radius: 16px;
+        padding: 2.5rem 2rem 2rem;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .del-header::before {
+        content: '';
+        position: absolute;
+        top: -40px; right: -40px;
+        width: 120px; height: 120px;
+        border-radius: 50%;
+        background: rgba(220,38,38,.06);
+    }
+
+    .del-icon-wrap {
+        width: 80px; height: 80px;
+        border-radius: 50%;
+        background: #fee2e2;
+        display: flex; align-items: center; justify-content: center;
+        margin: 0 auto 1.25rem;
+        box-shadow: 0 0 0 8px rgba(220,38,38,.08);
+    }
+
+    .del-icon-wrap i { font-size: 2rem; color: #dc2626; }
+
+    .del-title {
+        font-size: 1.35rem; font-weight: 800;
+        color: #991b1b; margin-bottom: .5rem;
+    }
+
+    .del-subtitle {
+        font-size: .9rem; color: #64748b; line-height: 1.6;
+    }
+
+    .del-user-badge {
+        display: inline-flex; align-items: center; gap: .5rem;
+        background: #fff; border: 1px solid #e2e8f0;
+        border-radius: 100px; padding: .45rem 1rem;
+        font-size: .88rem; font-weight: 600; color: #1e293b;
+        margin-top: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+    .del-user-badge i { color: #dc2626; }
+
+    /* Tarjetas de bloqueo */
+    .del-section-title {
+        font-size: .72rem; font-weight: 700; color: #64748b;
+        text-transform: uppercase; letter-spacing: .08em;
+        margin-bottom: .85rem; display: flex; align-items: center; gap: .5rem;
+    }
+
+    .del-section-title::after {
+        content: ''; flex: 1; height: 1px; background: #e2e8f0;
+    }
+
+    .del-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .del-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.25rem 1.25rem 1.1rem;
+        display: flex; align-items: flex-start; gap: 1rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,.05);
+        transition: transform .15s ease, box-shadow .15s ease;
+    }
+
+    .del-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+
+    .del-card.blocked { border-left: 4px solid #dc2626; }
+    .del-card.ok      { border-left: 4px solid #10b981; opacity: .6; }
+
+    .del-card-icon {
+        width: 44px; height: 44px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; flex-shrink: 0;
+    }
+
+    .del-card.blocked .del-card-icon { background: #fef2f2; color: #dc2626; }
+    .del-card.ok      .del-card-icon { background: #f0fdf4; color: #10b981; }
+
+    .del-card-count {
+        font-size: 1.75rem; font-weight: 800; line-height: 1;
+    }
+
+    .del-card.blocked .del-card-count { color: #dc2626; }
+    .del-card.ok      .del-card-count { color: #10b981; }
+
+    .del-card-label {
+        font-size: .78rem; color: #64748b; margin-top: .15rem;
+        font-weight: 500; line-height: 1.3;
+    }
+
+    /* Panel de ayuda */
+    .del-help {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 12px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex; gap: 1rem;
+    }
+
+    .del-help i { color: #d97706; font-size: 1.2rem; flex-shrink: 0; margin-top: .1rem; }
+
+    .del-help-title { font-size: .85rem; font-weight: 700; color: #92400e; margin-bottom: .4rem; }
+
+    .del-help ul {
+        margin: 0; padding-left: 1.1rem;
+        font-size: .82rem; color: #78350f; line-height: 1.9;
+    }
+
+    /* Acciones */
+    .del-actions {
+        display: flex; gap: .75rem; flex-wrap: wrap;
+    }
+
+    .btn-back {
+        background: #2563eb; color: #fff;
+        border: none; border-radius: 8px;
+        padding: .7rem 1.5rem;
+        font-size: .88rem; font-weight: 600;
+        display: inline-flex; align-items: center; gap: .45rem;
+        text-decoration: none;
+        transition: background .15s ease;
+        box-shadow: 0 1px 3px rgba(37,99,235,.3);
+    }
+
+    .btn-back:hover { background: #1d4ed8; color: #fff; text-decoration: none; }
+
+    .btn-cancel {
+        background: #fff; color: #64748b;
+        border: 1px solid #e2e8f0; border-radius: 8px;
+        padding: .7rem 1.25rem;
+        font-size: .88rem; font-weight: 600;
+        display: inline-flex; align-items: center; gap: .45rem;
+        text-decoration: none;
+        transition: all .15s ease;
+    }
+
+    .btn-cancel:hover {
+        background: #f8fafc; color: #374151;
+        border-color: #cbd5e1; text-decoration: none;
+    }
+
+    @@media (max-width: 560px) {
+        .del-grid { grid-template-columns: 1fr; }
+        .del-actions { flex-direction: column; }
+        .btn-back, .btn-cancel { justify-content: center; }
+    }
+</style>
+}
+
+<div class="del-wrap">
+
+    <!-- Cabecera -->
+    <div class="del-header">
+        <div class="del-icon-wrap">
+            <i class="fas fa-user-slash"></i>
+        </div>
+        <div class="del-title">No es posible eliminar este usuario</div>
+        <div class="del-subtitle">
+            El usuario tiene registros asociados en el sistema.<br>
+            Debes eliminar esos registros primero para poder continuar.
+        </div>
+        <div>
+            <span class="del-user-badge">
+                <i class="fas fa-user-circle"></i>
+                @Model.NombreCompleto
+                <span style="color:#94a3b8;font-weight:400;">— @Model.Correo</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Registros que bloquean -->
+    <div class="del-section-title">
+        <i class="fas fa-lock" style="color:#dc2626;"></i>
+        Registros que impiden la eliminaci&oacute;n
+    </div>
+
+    <div class="del-grid">
+
+        <div class="del-card @(Model.MensajesEnviados > 0 ? "blocked" : "ok")">
+            <div class="del-card-icon">
+                <i class="fas fa-paper-plane"></i>
+            </div>
+            <div>
+                <div class="del-card-count">@Model.MensajesEnviados</div>
+                <div class="del-card-label">
+                    Mensaje@(Model.MensajesEnviados == 1 ? "" : "s") enviado@(Model.MensajesEnviados == 1 ? "" : "s")
+                </div>
+            </div>
+        </div>
+
+        <div class="del-card @(Model.MensajesRecibidos > 0 ? "blocked" : "ok")">
+            <div class="del-card-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <div>
+                <div class="del-card-count">@Model.MensajesRecibidos</div>
+                <div class="del-card-label">
+                    Mensaje@(Model.MensajesRecibidos == 1 ? "" : "s") recibido@(Model.MensajesRecibidos == 1 ? "" : "s")
+                </div>
+            </div>
+        </div>
+
+        <div class="del-card @(Model.Reservas > 0 ? "blocked" : "ok")">
+            <div class="del-card-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div>
+                <div class="del-card-count">@Model.Reservas</div>
+                <div class="del-card-label">
+                    Reserva@(Model.Reservas == 1 ? "" : "s") de zona
+                </div>
+            </div>
+        </div>
+
+        <div class="del-card @(Model.AsistenciaEventos > 0 ? "blocked" : "ok")">
+            <div class="del-card-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div>
+                <div class="del-card-count">@Model.AsistenciaEventos</div>
+                <div class="del-card-label">
+                    Asistencia@(Model.AsistenciaEventos == 1 ? "" : "s") a evento@(Model.AsistenciaEventos == 1 ? "" : "s")
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Panel de ayuda -->
+    <div class="del-help">
+        <i class="fas fa-lightbulb"></i>
+        <div>
+            <div class="del-help-title">
+                &iquest;C&oacute;mo resolver esto?
+            </div>
+            <ul>
+                @if (Model.MensajesEnviados > 0 || Model.MensajesRecibidos > 0)
+                {
+                    <li>Ve a <strong>Mensajes</strong> y elimina los mensajes de este usuario antes de proceder.</li>
+                }
+                @if (Model.Reservas > 0)
+                {
+                    <li>Ve a <strong>Reservas</strong> y elimina las reservas asociadas a este usuario.</li>
+                }
+                @if (Model.AsistenciaEventos > 0)
+                {
+                    <li>Ve a <strong>Asistencia a Eventos</strong> y elimina las confirmaciones de este usuario.</li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="del-actions">
+        <a href="@Url.Action("Index", "Account")" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Volver a Usuarios
+        </a>
+        @if (Model.MensajesEnviados > 0 || Model.MensajesRecibidos > 0)
+        {
+            <a href="@Url.Action("Index", "Mensajes")" class="btn-cancel">
+                <i class="fas fa-envelope"></i> Ir a Mensajes
+            </a>
+        }
+        @if (Model.Reservas > 0)
+        {
+            <a href="@Url.Action("Index", "Reservas")" class="btn-cancel">
+                <i class="fas fa-calendar-check"></i> Ir a Reservas
+            </a>
+        }
+    </div>
+
+</div>
